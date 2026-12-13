@@ -237,3 +237,41 @@ footer p{font-size:14px;max-width:46em;margin-top:8px}
 <div class="split">
 <div class="panel"><h3>Where do they live?</h3>
 <p class="hint">Daylight saving is handled for you — the answer already knows whether their clocks moved this season.</p>
+<div class="field"><label for="callCity" style="color:var(--muted)">Their city</label><select class="light" id="callCity"></select></div>
+<div class="result" id="callResult"></div>
+</div>
+<div class="panel"><h3>Before you hit call</h3>
+<p class="hint">A two-minute kindness checklist. Ticks are saved on this device.</p>
+<div class="progress"><i id="checkBar" style="width:0%"></i></div>
+<div id="checkList"></div>
+<p class="hint" id="checkCount" style="margin-top:10px"></p>
+</div>
+</div>
+</section>
+
+<section id="flight" class="reveal">
+<div class="flat-photo"><img src="zonekit-flatlay.webp" alt="A paper world map with a pocket watch, phone and passport" onerror="this.style.display='none'"></div>
+<div class="sec-head"><div class="eyebrow">Flight arrival</div><h2>You land when? In their time, not yours.</h2>
+<p>Enter when you take off from India and how long the journey takes. ZoneKit tells you the local time you walk out of arrivals — and whether your body will think it is breakfast or midnight.</p></div>
+<div class="split">
+<div class="panel"><h3>Your journey</h3>
+<p class="hint">Use the departure time printed on your ticket, in Indian time.</p>
+<div class="form-grid">
+<div class="field"><label for="depDate">Take-off day</label><input class="light" type="date" id="depDate"></div>
+<div class="field"><label for="depTime">Take-off time (IST)</label><input class="light" type="time" id="depTime" value="02:30"></div>
+<div class="field"><label for="durH">Journey hours</label><input class="light" type="number" id="durH" min="0" max="40" value="4"></div>
+<div class="field"><label for="durM">Extra minutes</label><input class="light" type="number" id="durM" min="0" max="59" value="30"></div>
+</div>
+<div class="field" style="margin-top:14px"><label for="destCity" style="color:var(--muted)">You land in</label><select class="light" id="destCity"></select></div>
+<button class="btn small" id="saveFlight" type="button" style="margin-top:16px">Save this arrival as a plan</button>
+</div>
+<div class="panel"><h3>Walking out of arrivals</h3>
+<p class="hint">Local time at your destination, the day shift, and one honest jet-lag tip.</p>
+<div class="result" id="flightResult"></div>
+</div>
+</div>
+</section>
+
+<section id="guides" class="reveal">
+<div class="sec-head"><div class="eyebrow">Plain-language guides</div><h2>Time zones, finally explained simply</h2>
+<p>Six short explainers for the questions everyone actually asks — including why India is half an hour out of step with most of the world.</p></div>
