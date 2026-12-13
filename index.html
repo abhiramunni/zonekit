@@ -324,3 +324,21 @@ var CITIES=[
 {id:'tokyo',name:'Tokyo',country:'Japan',tz:'Asia/Tokyo'},
 {id:'sydney',name:'Sydney',country:'Australia',tz:'Australia/Sydney'},
 {id:'auckland',name:'Auckland',country:'New Zealand',tz:'Pacific/Auckland'},
+{id:'ktm',name:'Kathmandu',country:'Nepal',tz:'Asia/Kathmandu'}
+];
+var GUIDES=[
+{t:'Why is India half an hour off?',p:'India chose UTC+5:30 so one clock could serve a very wide country, from Gujarat to Arunachal. That half hour is why every conversion from India ends in :00 or :30 — and why “just add five hours” is always wrong.'},
+{t:'What is daylight saving, really?',p:'Many Western countries move clocks one hour forward in summer to borrow evening daylight, then back in winter. India never moves. So London is 4.5 hours behind India in summer but 5.5 behind in winter — the gap itself changes twice a year.'},
+{t:'Kathmandu and the 45-minute club',p:'Nepal runs on UTC+5:45, fifteen minutes ahead of India. It is a deliberate, proud choice — and a lovely reminder that time zones are human decisions, not physics.'},
+{t:'The date line, in one breath',p:'Crossing the Pacific eastward, you can land “yesterday”: leave Tokyo on Tuesday evening, arrive in San Francisco on Tuesday morning. You did not time-travel; the calendar simply resets at the International Date Line.'},
+{t:'Always write the zone',p:'“Call at 7” starts arguments. “Call at 7 PM IST / 2:30 PM London” ends them. Every ZoneKit result is written both ways so you can paste it straight into a chat.'},
+{t:'The 24-hour clock saves trips',p:'02:30 on a ticket is the middle of the night, not the afternoon. Reading flight times in 24-hour format — 14:30 means 2:30 PM — is the single easiest travel mistake to prevent.'}
+];
+var CHECKS=['I checked what time it is there, not just here','It is between 8 AM and 10 PM for them','I wrote the time with its zone, like 7 PM IST','For a group call, everyone confirmed in their own time','I set a reminder one hour before, in my time','If they do not pick up, I will message, not redial at their midnight'];
+var KEY='zonekit_v1';
+var state={pinned:['blr','dubai','london','toronto','singapore','sydney'],overlap:['blr','london','toronto'],mode:'work',callCity:'toronto',destCity:'dubai',checks:[],plans:[],seen:false};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in state){if(p[k]!==undefined)state[k]=p[k]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function city(id){for(var i=0;i<CITIES.length;i++){if(CITIES[i].id===id)return CITIES[i]}return CITIES[0]}
+function pad(n){return (n<10?'0':'')+n}
+function fmtMin(mins){mins=((Math.round(mins)%1440)+1440)%1440;var h=Math.floor(mins/60),m=mins%60;var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return h12+':'+pad(m)+' '+ap}
