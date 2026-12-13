@@ -342,3 +342,28 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 function city(id){for(var i=0;i<CITIES.length;i++){if(CITIES[i].id===id)return CITIES[i]}return CITIES[0]}
 function pad(n){return (n<10?'0':'')+n}
 function fmtMin(mins){mins=((Math.round(mins)%1440)+1440)%1440;var h=Math.floor(mins/60),m=mins%60;var ap=h>=12?'PM':'AM';var h12=h%12;if(h12===0)h12=12;return h12+':'+pad(m)+' '+ap}
+function fmtDur(mins){var sign=mins<0?'−':'+';var a=Math.abs(mins);var h=Math.floor(a/60),m=a%60;return sign+h+'h'+(m?' '+m+'m':'')}
+function partsIn(tz,date){var f=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});var o={};f.formatToParts(date).forEach(function(x){o[x.type]=x.value});return o}
+function offsetMin(tz,date){var o=partsIn(tz,date);var asUTC=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute,+o.second);return Math.round((asUTC-date.getTime())/60000)}
+function istToday(){var o=partsIn('Asia/Kolkata',new Date());return o.year+'-'+o.month+'-'+o.day}
+function istNowMin(){var o=partsIn('Asia/Kolkata',new Date());return ((+o.hour)%24)*60+(+o.minute)}
+function instantFor(dateStr,scrub){var p=dateStr.split('-');var utcMid=Date.UTC(+p[0],+p[1]-1,+p[2])-330*60000;return new Date(utcMid+scrub*60000)}
+function diffMin(c,date){return offsetMin(c.tz,date)-330}
+function localMin(c,scrub,date){return ((scrub+diffMin(c,date))%1440+1440)%1440}
+function statusOf(lm){if(lm>=540&&lm<1080)return{t:'At work',cls:''};if(lm>=360&&lm<540)return{t:'Morning',cls:''};if(lm>=1080&&lm<1320)return{t:'Evening',cls:''};return{t:'Asleep',cls:'sleep'}}
+function cellClass(lm){if(lm>=540&&lm<1080)return'work';if(lm>=360&&lm<540)return'early';if(lm>=1080&&lm<1320)return'evening';if(lm>=1320||lm<360)return'late';return'night'}
+function dateLabelIn(tz,date){return new Intl.DateTimeFormat('en-IN',{timeZone:tz,weekday:'short',day:'numeric',month:'short'}).format(date)}
+var toastTimer=null;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2600)}
+function copyText(text,msg){
+function done(){toast(msg||'Copied — paste it anywhere')}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else{fallback()}
+function fallback(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}document.body.removeChild(ta);done()}
+}
+
+function currentScrub(){return +$('#scrub').value}
+function currentDate(){return $('#dateInput').value||istToday()}
+function renderBoard(){
+var scrub=currentScrub(),dateStr=currentDate(),inst=instantFor(dateStr,scrub);
+$('#scrubOut').textContent=fmtMin(scrub);
+var awake=0,diffs=[];
