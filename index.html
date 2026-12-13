@@ -492,3 +492,49 @@ return '<div class="plan"><div><b>'+p.title+'</b><small>'+p.detail+'</small></di
 }).join('');
 $$('#planList button').forEach(function(b){b.addEventListener('click',function(){
 state.plans.splice(+b.dataset.plan,1);save();renderPlans();toast('Plan removed');
+})});
+}
+function fillSelect(sel,selected){
+sel.innerHTML=CITIES.map(function(c){return '<option value="'+c.id+'"'+(c.id===selected?' selected':'')+'>'+c.name+', '+c.country+'</option>'}).join('');
+}
+function tickClock(){
+var now=new Date(),o=partsIn('Asia/Kolkata',now);
+$('#heroClock').textContent=fmtMin(((+o.hour)%24)*60+(+o.minute));
+$('#heroDate').textContent=dateLabelIn('Asia/Kolkata',now)+' · IST';
+var awake=state.pinned.filter(function(id){return statusOf(localMin(city(id),istNowMin(),now)).t!=='Asleep'}).length;
+$('#heroAwake').textContent=awake+' of '+state.pinned.length+' cities awake';
+}
+
+function init(){
+var title='ZoneKit',introTitle=$('#introTitle');
+introTitle.innerHTML=title.split('').map(function(ch,i){return '<span style="animation-delay:'+(i*0.09)+'s">'+ch+'</span>'}).join('');
+var intro=$('#intro'),quick=false;
+try{quick=!!localStorage.getItem(KEY)}catch(e){}
+function hideIntro(){intro.classList.add('gone');maybeCoach()}
+intro.addEventListener('click',hideIntro);
+intro.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')hideIntro()});
+setTimeout(hideIntro,quick?1100:3600);
+var scale='';
+for(var h=0;h<24;h++){scale+='<span>'+(h%3===0?fmtMin(h*60).replace(':00 ',''):'')+'</span>'}
+$('#hourScale').innerHTML=scale;
+$('#dateInput').value=istToday();
+$('#depDate').value=istToday();
+$('#scrub').value=Math.round(istNowMin()/5)*5;
+fillSelect($('#callCity'),state.callCity);
+fillSelect($('#destCity'),state.destCity);
+$('#guideGrid').innerHTML=GUIDES.map(function(g,i){
+return '<article class="guide"><div class="gnum">GUIDE '+(i+1)+'</div><h3>'+g.t+'</h3><p>'+g.p+'</p></article>';
+}).join('');
+renderBoard();renderOverlapChips();renderOverlap();renderCall();renderFlight();renderChecks();renderPlans();tickClock();
+setInterval(tickClock,30000);
+$('#scrub').addEventListener('input',renderBoard);
+$('#dateInput').addEventListener('change',function(){renderBoard();renderCall();renderFlight()});
+$('#nowBtn').addEventListener('click',function(){
+$('#dateInput').value=istToday();
+$('#scrub').value=Math.round(istNowMin()/5)*5;
+renderBoard();renderCall();toast('Back to right now, India time');
+});
+$('#copyBtn').addEventListener('click',function(){
+var scrub=currentScrub(),inst=instantFor(currentDate(),scrub);
+var lines=state.pinned.map(function(id){var c=city(id);return c.name+': '+fmtMin(localMin(c,scrub,inst))+' ('+dateLabelIn(c.tz,inst)+')'});
+copyText('At '+fmtMin(scrub)+' IST on '+dateLabelIn('Asia/Kolkata',inst)+' — '+lines.join(' · '),'Moment copied');
