@@ -1,0 +1,10 @@
+ZoneKit — file manifest
+index.html — the whole app (single file)
+README.md — project readme
+zonekit-hero.webp — hero photo (AI-generated)
+zonekit-flatlay.webp — flat-lay photo (AI-generated)
+favicon.svg — globe favicon
+404.html — not-found page
+robots.txt — crawler rules
+.nojekyll — serve files as-is on GitHub Pages
+LICENSE — MIT
