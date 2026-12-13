@@ -413,3 +413,45 @@ function renderOverlapChips(){
 $('#overlapChips').innerHTML=CITIES.map(function(c){
 var on=state.overlap.indexOf(c.id)>-1;
 return '<button type="button" class="chip light'+(on?' on':'')+'" data-ocity="'+c.id+'" aria-pressed="'+on+'">'+c.name+'</button>';
+}).join('');
+$$('#overlapChips .chip').forEach(function(b){b.addEventListener('click',function(){
+var id=b.dataset.ocity,i=state.overlap.indexOf(id);
+if(i>-1){if(state.overlap.length<=2){toast('Pick at least two cities');return}state.overlap.splice(i,1)}
+else{if(state.overlap.length>=4){toast('Four cities maximum — someone always suffers');return}state.overlap.push(id)}
+save();renderOverlapChips();renderOverlap();
+})});
+$('#modeWork').classList.toggle('on',state.mode==='work');
+$('#modeCall').classList.toggle('on',state.mode==='call');
+}
+function renderOverlap(){
+if(!$('#overlapResult'))return;
+var wins=overlapWindows(),inst=instantFor(currentDate(),720);
+var names=state.overlap.map(function(id){return city(id).name}).join(' + ');
+var kind=state.mode==='work'?'working hours (9 AM – 6 PM)':'awake hours (8 AM – 10 PM)';
+if(!wins.length){
+$('#overlapResult').innerHTML='<div class="result"><b class="big">No honest overlap</b><p>On this day, '+names+' never share '+kind+'. Try awake hours instead of working hours, or split the call into two.</p></div>';
+$('#statOverlap').textContent='none';
+return;
+}
+var html=wins.map(function(w){
+var lines=state.overlap.map(function(id){var c=city(id);return '<li><b>'+c.name+'</b> '+fmtMin(localMin(c,w.from,inst))+' – '+fmtMin(localMin(c,w.to%1440,inst))+'</li>'}).join('');
+return '<div class="result"><b class="big">'+fmtMin(w.from)+' – '+fmtMin(w.to%1440)+' IST</b><ul>'+lines+'</ul></div>';
+}).join('');
+$('#overlapResult').innerHTML='<p class="hint">'+names+' share '+kind+' at:</p>'+html;
+$('#statOverlap').textContent=fmtMin(wins[0].from)+' IST';
+}
+function renderCall(){
+var c=city(state.callCity),inst=instantFor(currentDate(),720),d=diffMin(c,inst);
+function win(lo,hi){return fmtMin(lo-d)+' – '+fmtMin(hi-d)}
+var wraps=(1320-d)>=1440||(480-d)<0;
+$('#callResult').innerHTML='<b class="big">Call '+c.name+' between '+win(480,1320)+' IST</b><ul>'+
+'<li>That is <b>8 AM – 10 PM</b> for them — polite hours, any day.</li>'+
+'<li>Their working day, 9 AM – 6 PM, is <b>'+win(540,1080)+' IST</b> for you.</li>'+
+'<li>'+c.name+' is <b>'+fmtDur(d)+'</b> compared with India on the chosen day.'+(wraps?' The window crosses midnight on your clock, so check the day, not just the hour.':'')+'</li></ul>';
+}
+function renderFlight(){
+var c=city(state.destCity);
+var depDate=$('#depDate').value||istToday();
+var t=($('#depTime').value||'02:30').split(':');
+var depMin=(+t[0])*60+(+t[1]||0);
+var dur=(+$('#durH').value||0)*60+(+$('#durM').value||0);
