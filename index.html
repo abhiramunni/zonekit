@@ -275,3 +275,52 @@ footer p{font-size:14px;max-width:46em;margin-top:8px}
 <section id="guides" class="reveal">
 <div class="sec-head"><div class="eyebrow">Plain-language guides</div><h2>Time zones, finally explained simply</h2>
 <p>Six short explainers for the questions everyone actually asks — including why India is half an hour out of step with most of the world.</p></div>
+<div class="guides" id="guideGrid"></div>
+</section>
+
+<section id="plans" class="reveal">
+<div class="sec-head"><div class="eyebrow">Saved plans</div><h2>Your call and travel plans</h2>
+<p>Windows and arrivals you saved live here, on this device only. Copy them into a family group chat so nobody has to guess.</p></div>
+<div class="panel">
+<div id="planList"></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+<button class="btn small" id="copyPlans" type="button">Copy all plans</button>
+<button class="btn small alt" id="eraseBtn" type="button">Erase everything</button>
+</div>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<div class="serif">ZoneKit</div>
+<p>Times are computed live by your browser from the official time-zone rules for each city, including daylight saving. Always double-check a flight or a visa appointment against the printed ticket — ZoneKit is a planning companion, not an airline.</p>
+<p style="margin-top:10px">No signup, no tracking. Your cities, ticks and plans stay in this browser.</p>
+</div></footer>
+
+<div id="coach" role="dialog" aria-label="Welcome tour">
+<h3 id="coachTitle">Welcome to ZoneKit</h3><p id="coachText"></p>
+<div class="row"><span class="dots" id="coachDots">●○○</span>
+<span><button class="chip" id="coachSkip" type="button">Skip</button> <button class="btn small" id="coachNext" type="button">Next</button></span></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var CITIES=[
+{id:'blr',name:'Bengaluru',country:'India',tz:'Asia/Kolkata'},
+{id:'kochi',name:'Kochi',country:'India',tz:'Asia/Kolkata'},
+{id:'dubai',name:'Dubai',country:'UAE',tz:'Asia/Dubai'},
+{id:'doha',name:'Doha',country:'Qatar',tz:'Asia/Qatar'},
+{id:'london',name:'London',country:'UK',tz:'Europe/London'},
+{id:'berlin',name:'Berlin',country:'Germany',tz:'Europe/Berlin'},
+{id:'toronto',name:'Toronto',country:'Canada',tz:'America/Toronto'},
+{id:'nyc',name:'New York',country:'USA',tz:'America/New_York'},
+{id:'chicago',name:'Chicago',country:'USA',tz:'America/Chicago'},
+{id:'sf',name:'San Francisco',country:'USA',tz:'America/Los_Angeles'},
+{id:'singapore',name:'Singapore',country:'Singapore',tz:'Asia/Singapore'},
+{id:'tokyo',name:'Tokyo',country:'Japan',tz:'Asia/Tokyo'},
+{id:'sydney',name:'Sydney',country:'Australia',tz:'Australia/Sydney'},
+{id:'auckland',name:'Auckland',country:'New Zealand',tz:'Pacific/Auckland'},
