@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZoneKit — Time Zones Without the Headache</title>
+<meta name="description" content="See what time it is for family, friends and teammates around the world. Find the hour when everyone is awake, plan calls and flights, and never wake anyone up again.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a12;--muted:#7a5f4c;--bronze:#b0793f;--amber:#e8a33d;--terra:#c25e3a;--dark:#20130c;--card:#fffaf1;--line:#e3d0b4;--good:#5d7a3a;--bad:#a83a2a;--shadow:0 18px 44px rgba(80,48,20,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.12}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(900px 520px at 50% 18%,#5a3418,#20130c 68%);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transition:opacity .6s ease,visibility .6s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+.intro-globe{width:92px;height:92px;animation:spinSlow 9s linear infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+#introTitle{font-size:clamp(44px,9vw,76px);font-weight:800;letter-spacing:.01em}
+#introTitle span{display:inline-block;opacity:0;transform:translateY(26px);animation:rise .7s cubic-bezier(.2,.9,.25,1.2) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.intro-sub{color:#e8c99a;font-size:15px;letter-spacing:.14em;text-transform:uppercase}
+.intro-bar{width:min(280px,70vw);height:5px;border-radius:99px;background:rgba(250,243,231,.18);overflow:hidden}
+.intro-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 3.4s ease forwards}
+@keyframes fill{to{width:100%}}
+.intro-skip{font-size:13px;color:#cdb294}
