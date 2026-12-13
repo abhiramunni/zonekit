@@ -570,3 +570,37 @@ state={pinned:['blr','dubai','london','toronto','singapore','sydney'],overlap:['
 save();fillSelect($('#callCity'),state.callCity);fillSelect($('#destCity'),state.destCity);
 renderBoard();renderOverlapChips();renderOverlap();renderCall();renderFlight();renderChecks();renderPlans();tickClock();
 this.textContent='Erase everything';eraseArmed=false;toast('All erased — a clean board');
+});
+if('IntersectionObserver' in window){
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:0.08});
+$$('.reveal').forEach(function(el){io.observe(el)});
+}else{$$('.reveal').forEach(function(el){el.classList.add('in')})}
+}
+var coachStep=0;
+var COACH=[
+{t:'Welcome to ZoneKit',p:'Every city your people live in, on one ribbon. Gold is their working day, deep brown is their night.'},
+{t:'Drag the hour',p:'Scrub the slider and watch who wakes, who works and who sleeps — the white line is the hour you are checking.'},
+{t:'Find the overlap',p:'Pick two to four cities below and ZoneKit finds the window when everyone is awake. Save it, copy it, send it.'}
+];
+function maybeCoach(){
+if(state.seen)return;
+showCoach();
+}
+function showCoach(){
+var c=COACH[coachStep];
+$('#coachTitle').textContent=c.t;$('#coachText').textContent=c.p;
+$('#coachDots').textContent=COACH.map(function(_,i){return i===coachStep?'●':'○'}).join('');
+$('#coachNext').textContent=coachStep===COACH.length-1?'Start':'Next';
+$('#coach').classList.add('show');
+}
+function endCoach(){state.seen=true;save();$('#coach').classList.remove('show')}
+$('#coachNext').addEventListener('click',function(){
+if(coachStep>=COACH.length-1){endCoach();return}
+coachStep++;showCoach();
+});
+$('#coachSkip').addEventListener('click',endCoach);
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init)}else{init()}
+})();
+</script>
+</body>
+</html>
