@@ -538,3 +538,35 @@ $('#copyBtn').addEventListener('click',function(){
 var scrub=currentScrub(),inst=instantFor(currentDate(),scrub);
 var lines=state.pinned.map(function(id){var c=city(id);return c.name+': '+fmtMin(localMin(c,scrub,inst))+' ('+dateLabelIn(c.tz,inst)+')'});
 copyText('At '+fmtMin(scrub)+' IST on '+dateLabelIn('Asia/Kolkata',inst)+' — '+lines.join(' · '),'Moment copied');
+});
+$('#modeWork').addEventListener('click',function(){state.mode='work';save();renderOverlapChips();renderOverlap()});
+$('#modeCall').addEventListener('click',function(){state.mode='call';save();renderOverlapChips();renderOverlap()});
+$('#callCity').addEventListener('change',function(){state.callCity=this.value;save();renderCall()});
+$('#destCity').addEventListener('change',function(){state.destCity=this.value;save();renderFlight()});
+['depDate','depTime','durH','durM'].forEach(function(id){$('#'+id).addEventListener('input',renderFlight);$('#'+id).addEventListener('change',renderFlight)});
+$('#saveOverlap').addEventListener('click',function(){
+var wins=overlapWindows();
+if(!wins.length){toast('No window to save — try awake hours');return}
+var w=wins[0],inst=instantFor(currentDate(),720);
+var names=state.overlap.map(function(id){return city(id).name}).join(' + ');
+var detail=fmtMin(w.from)+' – '+fmtMin(w.to%1440)+' IST · '+state.overlap.map(function(id){var c=city(id);return c.name+' '+fmtMin(localMin(c,w.from,inst))}).join(' · ');
+state.plans.unshift({title:'Call: '+names,detail:detail});
+save();renderPlans();toast('Window saved to your plans');
+});
+$('#saveFlight').addEventListener('click',function(){
+var f=renderFlight();
+state.plans.unshift({title:'Land in '+f.city.name+' at '+fmtMin(f.arrMin),detail:'Take off '+fmtMin(f.depMin)+' IST, '+f.depDay+' · land '+f.arrDay+' local · '+Math.floor(f.dur/60)+'h '+pad(f.dur%60)+'m journey'});
+save();renderPlans();toast('Arrival saved to your plans');
+});
+$('#copyPlans').addEventListener('click',function(){
+if(!state.plans.length){toast('No plans yet — save one above first');return}
+copyText(state.plans.map(function(p){return p.title+' — '+p.detail}).join('\n'),'Plans copied');
+});
+var eraseArmed=false;
+$('#eraseBtn').addEventListener('click',function(){
+if(!eraseArmed){eraseArmed=true;this.textContent='Tap again to erase everything';setTimeout(function(){eraseArmed=false;$('#eraseBtn').textContent='Erase everything'},3500);return}
+try{localStorage.removeItem(KEY)}catch(e){}
+state={pinned:['blr','dubai','london','toronto','singapore','sydney'],overlap:['blr','london','toronto'],mode:'work',callCity:'toronto',destCity:'dubai',checks:[],plans:[],seen:true};
+save();fillSelect($('#callCity'),state.callCity);fillSelect($('#destCity'),state.destCity);
+renderBoard();renderOverlapChips();renderOverlap();renderCall();renderFlight();renderChecks();renderPlans();tickClock();
+this.textContent='Erase everything';eraseArmed=false;toast('All erased — a clean board');
