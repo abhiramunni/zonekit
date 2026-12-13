@@ -199,3 +199,41 @@ footer p{font-size:14px;max-width:46em;margin-top:8px}
 <div class="board">
 <div class="board-controls">
 <div class="field"><label for="dateInput">Day (India)</label><input type="date" id="dateInput"></div>
+<button class="btn small" id="nowBtn" type="button">Jump to now</button>
+<button class="btn small alt" id="copyBtn" type="button" style="color:#faf3e7">Copy this moment</button>
+</div>
+<div class="scrub-row"><output id="scrubOut">7:00 PM</output><input type="range" id="scrub" min="0" max="1435" step="5" value="1140" aria-label="Hour of the Indian day"><small>IST — drag to scrub the day</small></div>
+<div class="hour-scale" id="hourScale" aria-hidden="true"></div>
+<div id="ribbons"></div>
+<div class="legend"><span><i style="background:#e8a33d"></i>At work (9–6)</span><span><i style="background:#8a5a2b"></i>Morning (6–9)</span><span><i style="background:#b4653a"></i>Evening (6–10)</span><span><i style="background:#3a2415"></i>Asleep (10–6)</span></div>
+<div class="city-picker"><p><b style="color:#faf3e7">Your cities.</b> Tap to add or remove — pick the places your people actually live. Saved on this device.</p>
+<div class="chips" id="cityChips"></div></div>
+</div>
+</section>
+
+<section id="overlap" class="reveal">
+<div class="sec-head"><div class="eyebrow">Overlap finder</div><h2>When is everyone awake at once?</h2>
+<p>Pick two to four cities and ZoneKit finds every window on the chosen day when all of them are inside the same kind of hours. No mental maths, no 3 AM surprises.</p></div>
+<div class="split">
+<div class="panel"><h3>Who needs to be on the call?</h3>
+<p class="hint">Tap cities to include them. Four is the most — beyond that, someone always suffers.</p>
+<div class="chips" id="overlapChips"></div>
+<div class="mode-row">
+<button class="chip light on" id="modeWork" type="button">Working hours · 9 AM – 6 PM</button>
+<button class="chip light" id="modeCall" type="button">Awake hours · 8 AM – 10 PM</button>
+</div>
+<button class="btn small" id="saveOverlap" type="button">Save this window as a plan</button>
+</div>
+<div class="panel"><h3>The honest answer</h3>
+<p class="hint" id="overlapHint">Windows are shown in Indian time first, then in each city.</p>
+<div id="overlapResult"></div>
+</div>
+</div>
+</section>
+
+<section id="call" class="reveal">
+<div class="sec-head"><div class="eyebrow">Call windows</div><h2>Calling family abroad, without waking them</h2>
+<p>Pick where they live. ZoneKit turns their polite hours into your Indian clock, so “call me in the evening” becomes an exact time on your phone.</p></div>
+<div class="split">
+<div class="panel"><h3>Where do they live?</h3>
+<p class="hint">Daylight saving is handled for you — the answer already knows whether their clocks moved this season.</p>
