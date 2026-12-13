@@ -455,3 +455,40 @@ var depDate=$('#depDate').value||istToday();
 var t=($('#depTime').value||'02:30').split(':');
 var depMin=(+t[0])*60+(+t[1]||0);
 var dur=(+$('#durH').value||0)*60+(+$('#durM').value||0);
+var depInst=instantFor(depDate,depMin);
+var arrInst=new Date(depInst.getTime()+dur*60000);
+var arrParts=partsIn(c.tz,arrInst);
+var arrMin=((+arrParts.hour)%24)*60+(+arrParts.minute);
+var depDay=dateLabelIn('Asia/Kolkata',depInst),arrDay=dateLabelIn(c.tz,arrInst);
+var tip;
+if(arrMin>=360&&arrMin<720)tip='A morning landing. Get daylight, eat on local time, and resist the nap until evening.';
+else if(arrMin>=720&&arrMin<1080)tip='An afternoon landing — the kindest kind. A walk, an early dinner, bed at local night.';
+else if(arrMin>=1080&&arrMin<1380)tip='An evening landing. Keep it light, shower, and sleep on local time tonight.';
+else tip='A deep-night landing. Book the taxi before you fly and protect the next morning.';
+$('#flightResult').innerHTML='<b class="big">'+fmtMin(arrMin)+' in '+c.name+'</b><ul>'+
+'<li>You take off <b>'+fmtMin(depMin)+' IST, '+depDay+'</b> and land <b>'+arrDay+'</b> local time.</li>'+
+'<li>Journey: <b>'+Math.floor(dur/60)+'h '+pad(dur%60)+'m</b> · '+c.name+' is <b>'+fmtDur(diffMin(c,arrInst))+'</b> vs India.</li>'+
+'<li>'+tip+'</li></ul>';
+return {city:c,arrMin:arrMin,arrDay:arrDay,depMin:depMin,depDay:depDay,dur:dur};
+}
+function renderChecks(){
+$('#checkList').innerHTML=CHECKS.map(function(t,i){
+var done=state.checks.indexOf(i)>-1;
+return '<label class="check-item'+(done?' done':'')+'"><input type="checkbox" data-check="'+i+'"'+(done?' checked':'')+'><span>'+t+'</span></label>';
+}).join('');
+$$('#checkList input').forEach(function(box){box.addEventListener('change',function(){
+var i=+box.dataset.check,pos=state.checks.indexOf(i);
+if(box.checked&&pos<0)state.checks.push(i);
+if(!box.checked&&pos>-1)state.checks.splice(pos,1);
+save();renderChecks();
+})});
+$('#checkBar').style.width=(state.checks.length/CHECKS.length*100)+'%';
+$('#checkCount').textContent=state.checks.length+' of '+CHECKS.length+' done'+(state.checks.length===CHECKS.length?' — call with a clear conscience.':'');
+}
+function renderPlans(){
+if(!state.plans.length){$('#planList').innerHTML='<p class="empty">Nothing saved yet. Find an overlap or an arrival above and save it here.</p>';return}
+$('#planList').innerHTML=state.plans.map(function(p,i){
+return '<div class="plan"><div><b>'+p.title+'</b><small>'+p.detail+'</small></div><button type="button" data-plan="'+i+'" aria-label="Delete plan">×</button></div>';
+}).join('');
+$$('#planList button').forEach(function(b){b.addEventListener('click',function(){
+state.plans.splice(+b.dataset.plan,1);save();renderPlans();toast('Plan removed');
